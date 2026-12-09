@@ -274,6 +274,15 @@ describe('buildStablePrefix (prefix-cache friendliness)', () => {
     });
     expect(msgs[0].content).toBe(prefix);
   });
+  it('asks for placeholders instead of invented experience when no resume is loaded', () => {
+    const p = buildStablePrefix('', '', 'chinese');
+    expect(p).toContain('【未提供简历】');
+    expect(p).toContain('【项目名】');
+    expect(buildStablePrefix('', 'JD', 'english')).toContain('【未提供简历】');
+  });
+  it('drops the no-resume directive once a resume is present', () => {
+    expect(buildStablePrefix('我的简历', '', 'chinese')).not.toContain('【未提供简历】');
+  });
   it('gives the full budget to a lone slot', () => {
     const huge = 'B'.repeat(20000);
     const p = buildStablePrefix('', huge, 'chinese');

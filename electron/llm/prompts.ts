@@ -41,6 +41,19 @@ const PERSONA = [
   '- 没把握的问题，给出稳妥的通用说法，或一句得体的争取思考时间的话术。',
 ];
 
+/**
+ * Without a resume the persona's "only use the resume" rule has nothing to
+ * anchor to, and models fill the gap with invented companies, projects and
+ * numbers that read like real experience. Personal facts become bracketed
+ * placeholders instead, so the answer stays usable as a structure.
+ */
+export const NO_RESUME_DIRECTIVE = [
+  '【未提供简历】我还没有导入简历：',
+  '- 不要替我编造任何公司、项目、职位、时间或数字；',
+  '- 需要讲个人经历或数据时，用【】占位，例如【项目名】【我的角色】【具体指标】，由我自己补上；',
+  '- 回答的结构、思路和表达照常给全。',
+];
+
 /** total injected background budget; keeps prompts bounded regardless of size */
 export const MAX_BACKGROUND_CHARS = 8000;
 /** when both slots are present the resume gets the bigger share */
@@ -91,6 +104,7 @@ export function buildStablePrefix(resume: string, jd: string, lang: AnswerLang):
   const parts = [...PERSONA];
   const r = resume.trim();
   const j = jd.trim();
+  if (!r) parts.push('', ...NO_RESUME_DIRECTIVE);
   if (r) {
     parts.push(
       '',
